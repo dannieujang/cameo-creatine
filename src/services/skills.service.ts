@@ -12,7 +12,12 @@ import { createClient } from "./supabase/client";
 
 function formatError(error: { message: string; code?: string }): Error {
   if (error.code === "42501") {
-    return new Error("Permission denied by Postgres RLS (Admin role required).");
+    if (error.message?.toLowerCase().includes("row-level security")) {
+      return new Error("Permission denied by Postgres RLS (Admin role required).");
+    }
+    return new Error(
+      `Database permission error: ${error.message}. Run the GRANT block from 0001_initial_schema.sql in Supabase SQL Editor.`,
+    );
   }
   if (error.code === "23505") {
     return new Error("A skill tree with that slug or stage order already exists.");

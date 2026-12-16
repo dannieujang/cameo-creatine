@@ -198,8 +198,22 @@ create trigger trg_prevent_role_self_escalation
   for each row execute function private.prevent_role_self_escalation();
 
 -- ---------------------------------------------------------------------------
--- 5. Enable Row-Level Security on every public table
+-- 5. Grant Data API table/sequence privileges to authenticated + Enable RLS
 -- ---------------------------------------------------------------------------
+-- Newer Supabase projects require explicit GRANTs for SQL-created tables.
+-- Row-Level Security (RLS) below still enforces every row and role rule!
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  public.profiles,
+  public.skill_trees,
+  public.skill_stages,
+  public.bodyweight_logs,
+  public.workouts,
+  public.workout_sets,
+  public.coach_recommendations
+to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.skill_trees enable row level security;
 alter table public.skill_stages enable row level security;
