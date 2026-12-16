@@ -15,6 +15,10 @@ Track weighted calisthenics (`bodyweight + belt/band load` in kg), climb structu
 - **Clean Service Layer (`src/services/`):** UI components never query Supabase or external APIs directly.
 - **Gym-Ready Mobile UX:** `-2.5 / +2.5 kg` quick load steppers, built-in rest timer (`90s / 120s / 180s`), soft-delete + 6-second **Undo** toasts, destructive confirmation dialogs, and a zero-login `/demo` mode with a live **Athlete ↔ Admin** role switcher.
 
+## Documentation
+
+Read the full architecture, database/RLS security model, progression math, and Gemini AI Coach pipeline in **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)**.
+
 ## Local Development
 
 ```bash
