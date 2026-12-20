@@ -522,6 +522,7 @@ export function WorkoutLoggerPanel({
                     {new Date(w.performed_at).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
+                      timeZone: "UTC",
                     })}{" "}
                     — {w.title} ({w.bodyweight_kg} kg)
                   </option>

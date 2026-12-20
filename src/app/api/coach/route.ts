@@ -21,7 +21,7 @@ import {
 import { getSupabaseConfig } from "@/services/supabase/config";
 import { createServerSupabaseClient } from "@/services/supabase/server";
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 function getGeminiApiKey(): string | null {
   const raw =
@@ -139,7 +139,8 @@ export async function POST(request: Request) {
           recentSetSummary: recentSummary,
         });
         return NextResponse.json({ prescription });
-      } catch {
+      } catch (err) {
+        console.error("[/api/coach] Demo Gemini call failed, falling back to rules engine:", err);
         // Gracefully fall back to deterministic rules engine below
       }
     }
@@ -298,7 +299,8 @@ export async function POST(request: Request) {
         goalNote,
         recentSetSummary,
       });
-    } catch {
+    } catch (err) {
+      console.error("[/api/coach] Gemini call failed, falling back to rules engine:", err);
       prescription = buildDeterministicCoachPrescription({
         stage: chosenStage,
         nextStage,

@@ -25,7 +25,7 @@
    - Ships with 5 starter trees (21 total stages): **Weighted Pull-Up**, **Weighted Dip**, **Handstand Push-Up (HSPU)**, **Bar Muscle-Up**, and **Front Lever**.
    - Every stage tracks a live **Readiness % bar (`0–100%`)**, target benchmarks scaled to your bodyweight (`% BW`), form cues, and fatigue warnings.
 4. **Server-Side Gemini AI Coach (`POST /api/coach`):**
-   - Reads your recent logged working sets and calculated readiness score, calls **Google Gemini (`gemini-2.5-flash`)** on the server with a strict Zod output schema, and returns an actionable next-session prescription (exact sets, reps/hold seconds, added weight in `kg`, target RPE, expected weeks to next skill stage, form cues, and deload alerts).
+   - Reads your recent logged working sets and calculated readiness score, calls **Google Gemini (`gemini-3.5-flash-lite`)** on the server with a strict Zod output schema, and returns an actionable next-session prescription (exact sets, reps/hold seconds, added weight in `kg`, target RPE, expected weeks to next skill stage, form cues, and deload alerts).
    - Persists every prescription in PostgreSQL for historical reference, and falls back gracefully to our deterministic Rules Engine if no API key is present.
 5. **Extensible Admin Studio (Database-Enforced Roles):**
    - **Admins** can add new advanced Skill Trees (e.g., *Planche*, *One-Arm Pull-Up*, *90° HSPU*, *Human Flag*) and append custom progression stages directly from the UI—no code deploys required.
@@ -44,7 +44,7 @@
 | **Styling** | **Tailwind CSS v4** | Utility-first CSS framework (`flex`, `grid`, `sm:`, `lg:`). | Fast to build clean, mobile-first responsive layouts without fighting cascading stylesheet bugs. |
 | **Validation** | **Zod** | Runtime schema validation (`src/lib/validation.ts`). | TypeScript disappears at runtime—Zod validates real user form inputs, API request JSON, AND Gemini AI responses at runtime so bad data never enters Postgres. |
 | **Database & Auth** | **Supabase (PostgreSQL + Auth + RLS)** | Hosted relational SQL database, email/password authentication, and row-level authorization. | Industry-standard managed Postgres. Unlike SQLite on a single machine, Supabase works with serverless apps (Vercel) and enforces multi-user security directly inside the database. |
-| **AI Integration** | **Vercel AI SDK (`ai` v7 + `@ai-sdk/google`)** + **Gemini 2.5 Flash** | Typed server-side SDK calling Google's Gemini API with structured JSON outputs (`Output.object`). | Guarantees Gemini returns exact typed fields (`recommendedAddedWeightKg`, `cues[]`, etc.) instead of fragile markdown text that breaks parsers. |
+| **AI Integration** | **Vercel AI SDK (`ai` v7 + `@ai-sdk/google`)** + **Gemini 3.5 Flash Lite** | Typed server-side SDK calling Google's Gemini API with structured JSON outputs (`Output.object`). | Guarantees Gemini returns exact typed fields (`recommendedAddedWeightKg`, `cues[]`, etc.) instead of fragile markdown text that breaks parsers. |
 | **Testing** | **Vitest** | Fast TypeScript unit test runner (`npm test`). | Verifies our pure calisthenics math, readiness percentages, deload detection, and Zod schemas automatically in ~3 seconds. |
 | **Hosting / CI-CD** | **GitHub → Vercel** | GitHub stores versioned code; Vercel builds and hosts the live Next.js app globally. | Every `git push` to `main` automatically builds, runs TypeScript/ESLint checks, and deploys zero-downtime updates to `https://cameo-creatine.vercel.app`. |
 
@@ -73,7 +73,7 @@ flowchart LR
 
     subgraph Cloud ["Managed Cloud Services"]
         Supabase["Supabase Cloud\nAuth + PostgreSQL + RLS"]
-        Gemini["Google Gemini API\n(gemini-2.5-flash)"]
+        Gemini["Google Gemini API\n(gemini-3.5-flash-lite)"]
     end
 
     Pages --> UI
@@ -117,7 +117,7 @@ flowchart LR
 - `src/services/workouts.service.ts` — Typed CRUD for profiles, bodyweight logs, workouts, sets (including soft-delete + restore for Undo), and coaching history.
 - `src/services/skills.service.ts` — Typed CRUD for reading official Skill Trees and performing Admin-only tree/stage mutations.
 - `src/services/coach.service.ts` — Client wrapper calling `POST /api/coach`.
-- `src/app/api/coach/route.ts` — Server-only Next.js Route Handler running Gemini 2.5 Flash structured output and saving results to Postgres.
+- `src/app/api/coach/route.ts` — Server-only Next.js Route Handler running Gemini 3.5 Flash Lite structured output and saving results to Postgres.
 
 #### Layer 3: Pages & UI Components (`src/app/` & `src/components/`)
 - `src/app/layout.tsx` & `src/app/globals.css` — Root HTML layout, dark cinema/athletic theme (`#080a0f`), Tailwind v4 setup.
@@ -273,7 +273,7 @@ sequenceDiagram
     participant API as Next.js /api/coach (Server)
     participant DB as Supabase Postgres (RLS)
     participant Engine as src/lib/progression-engine
-    participant Gemini as Google Gemini 2.5 Flash
+    participant Gemini as Google Gemini 3.5 Flash Lite
 
     User->>UI: Picks Skill Tree + Clicks Generate
     UI->>API: POST /api/coach (JSON + Auth Cookie)
@@ -294,7 +294,7 @@ sequenceDiagram
 ### Why Grounding + Structured Output Is Production-Grade AI Engineering
 - **Never trust an LLM to do raw database math:** First, our deterministic `src/lib/progression-engine.ts` computes the exact readiness %, recent best sets, and RPE fatigue signal. We feed those verified facts into Gemini's prompt so Gemini acts as a *coach interpreting real data*, not guessing numbers.
 - **Never parse raw LLM markdown with regex:** Using Vercel AI SDK's `Output.object({ schema: coachOutputSchema })` forces Gemini to return valid JSON matching our exact Zod types (`recommendedSets`, `recommendedAddedWeightKg`, `targetRpe`, `cues[]`, `deloadWarning`).
-- **Graceful Degradation:** If `GEMINI_API_KEY` is missing or hits a free-tier rate limit, the route seamlessly falls back to `buildDeterministicCoachPrescription()` and transparently labels the card (`Gemini · gemini-2.5-flash` vs `Rules Engine Preview`).
+- **Graceful Degradation:** If `GEMINI_API_KEY` is missing or hits a free-tier rate limit, the route seamlessly falls back to `buildDeterministicCoachPrescription()` and transparently labels the card (`Gemini · gemini-3.5-flash-lite` vs `Rules Engine Preview`).
 
 ---
 
@@ -316,7 +316,7 @@ sequenceDiagram
 
 ### Real Production Gotchas We Solved Together (Great to Remember!)
 1. **Supabase Dashboard URL vs. Project API URL:** The browser URL (`https://supabase.com/dashboard/project/<ref>`) is only the admin website. Your app must talk to `https://<ref>.supabase.co`.
-2. **Vertex AI Express Key (`AQ....`) vs. Google AI Studio Key (`AIza...`):** Google Cloud Console generates `AQ.` Vertex keys, while `@ai-sdk/google` talks to Google AI Studio's Gemini Developer API which expects an `AIza...` key from `aistudio.google.com/apikey`.
+2. **Model Deprecation & New `AQ.` AI Studio Keys:** In 2026 Google migrated Google AI Studio keys from legacy `AIza...` to `AQ.` authorization keys and retired `gemini-2.5-flash` for new projects in favor of `gemini-3.5-flash-lite`. Testing the live endpoint directly caught the exact `404` model retirement error!
 3. **Table `GRANT`s vs. RLS in Modern Supabase:** Creating a table in Supabase SQL Editor does not always auto-grant `SELECT/INSERT/UPDATE/DELETE` to `authenticated`—you need **both** `GRANT` (table-level door) and `RLS` (row-level lock).
 4. **Vercel Environment Variable Rules:** Env var keys cannot contain spaces (`GEMINI_API_KEY`, not `Gemini API Key`), and `NEXT_PUBLIC_*` variables are Config (unlocked) while server keys should be Secrets (locked).
 5. **Production Auth Redirect URLs:** Supabase Auth requires your production Vercel domain in **Authentication → URL Configuration** (`Site URL` + `Redirect URLs`) so production auth callbacks work securely.
@@ -345,5 +345,5 @@ If an interviewer asks *"Walk me through a full-stack project you built"*, hit t
 1. **Problem & Domain:** *"I train weighted calisthenics and wanted to transition into skills like HSPU, Muscle-Ups, and Front Lever—standard gym apps ignore bodyweight in e1RM math and don't track isometric skill ladders."*
 2. **Shared TypeScript Architecture:** *"I put all domain math—total-load e1RM, readiness percentages, deload detection, and Zod validation—into one pure `src/lib/` module shared by both React forms and Next.js server routes, backed by Vitest unit tests so frontend and backend rules never drift."*
 3. **Database-Enforced Security:** *"Instead of frontend-only role checks, I modeled 7 relational Postgres tables in Supabase with Row-Level Security isolating athlete logs per `auth.uid()`, restricting official skill-tree authoring to Admins via a non-exposed `private.is_admin()` helper, and adding a Postgres trigger to block role self-escalation."*
-4. **Structured AI Integration:** *"I built a server-only `/api/coach` endpoint using the Vercel AI SDK and Gemini 2.5 Flash. Rather than trusting an LLM with raw math or parsing free text, I ground the prompt in my deterministic progression engine and enforce a strict Zod schema with `Output.object()`, keeping `GEMINI_API_KEY` off the client and falling back cleanly to the rules engine if unavailable."*
+4. **Structured AI Integration:** *"I built a server-only `/api/coach` endpoint using the Vercel AI SDK and Gemini 3.5 Flash Lite. Rather than trusting an LLM with raw math or parsing free text, I ground the prompt in my deterministic progression engine and enforce a strict Zod schema with `Output.object()`, keeping `GEMINI_API_KEY` off the client and falling back cleanly to the rules engine if unavailable."*
 5. **UX & Cloud Hygiene:** *"I designed it mobile-first with a rest timer, soft-delete Undo toasts for accidental gym taps, a zero-login `/demo` mode with a role switcher for portfolio visitors, and automated GitHub → Vercel deployments with strict secret scoping."*

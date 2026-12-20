@@ -402,6 +402,7 @@ export function buildProgressionSeries(
     const label = dateObj.toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
+      timeZone: "UTC",
     });
 
     points.push({

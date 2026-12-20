@@ -18,10 +18,10 @@ export const DEMO_PROFILE: UserProfile = {
 };
 
 export const DEMO_BODYWEIGHT_LOGS: BodyweightLog[] = [
-  { id: 1, user_id: DEMO_USER_ID, weight_kg: 73.2, recorded_at: "2026-11-05T07:30:00Z", note: "Morning fasted" },
-  { id: 2, user_id: DEMO_USER_ID, weight_kg: 72.9, recorded_at: "2026-11-19T07:30:00Z", note: null },
-  { id: 3, user_id: DEMO_USER_ID, weight_kg: 72.6, recorded_at: "2026-12-03T07:30:00Z", note: "Feeling lean" },
   { id: 4, user_id: DEMO_USER_ID, weight_kg: 72.5, recorded_at: "2026-12-14T07:30:00Z", note: "Current baseline" },
+  { id: 3, user_id: DEMO_USER_ID, weight_kg: 72.6, recorded_at: "2026-12-03T07:30:00Z", note: "Feeling lean" },
+  { id: 2, user_id: DEMO_USER_ID, weight_kg: 72.9, recorded_at: "2026-11-19T07:30:00Z", note: null },
+  { id: 1, user_id: DEMO_USER_ID, weight_kg: 73.2, recorded_at: "2026-11-05T07:30:00Z", note: "Morning fasted" },
 ];
 
 export const DEMO_WORKOUTS: Workout[] = [

@@ -357,6 +357,7 @@ export function CoachPanel({
                       {new Date(rec.created_at).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
+                        timeZone: "UTC",
                       })}
                     </span>
                   </div>
