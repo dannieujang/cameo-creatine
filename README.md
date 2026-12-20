@@ -1,5 +1,7 @@
 # CameoCreatine
 
+![CI](https://github.com/dannieujang/cameo-creatine/actions/workflows/ci.yml/badge.svg)
+
 A mobile-friendly **Weighted Calisthenics & Skill Progression Tracker + Gemini AI Coach** built with **Next.js (App Router), TypeScript, Tailwind CSS, Supabase (Postgres + Auth + Row-Level Security), Vercel AI SDK + Google Gemini, and Vercel**.
 
 Track weighted calisthenics (`bodyweight + belt/band load` in kg), climb structured **Skill Progression Trees** (Weighted Pull-Up, Weighted Dip, HSPU, Bar Muscle-Up, Front Lever — plus any advanced movements you add in Admin Studio like Planche or One-Arm Pull-Up), visualize strength & e1RM progression charts, and get structured next-session load & skill prescriptions from a server-side Gemini Coach.
@@ -15,9 +17,11 @@ Track weighted calisthenics (`bodyweight + belt/band load` in kg), climb structu
 - **Clean Service Layer (`src/services/`):** UI components never query Supabase or external APIs directly.
 - **Gym-Ready Mobile UX:** `-2.5 / +2.5 kg` quick load steppers, built-in rest timer (`90s / 120s / 180s`), soft-delete + 6-second **Undo** toasts, destructive confirmation dialogs, and a zero-login `/demo` mode with a live **Athlete ↔ Admin** role switcher.
 
-## Documentation
+## Documentation & QA
 
-Read the full architecture, database/RLS security model, progression math, and Gemini AI Coach pipeline in **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)**.
+- **Architecture & Engineering Guide:** [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)
+- **QA Test Plan & Risk Register:** [docs/TEST_PLAN.md](./docs/TEST_PLAN.md)
+- **Automated Test Suites:** Vitest unit tests (`src/lib/__tests__/`) + Playwright E2E browser & API tests (`e2e/`) running automatically on every push via GitHub Actions (`.github/workflows/ci.yml`).
 
 ## Local Development
 
@@ -32,6 +36,7 @@ npm run dev
 
 ```bash
 npm test          # Run Vitest unit tests for src/lib/
+npm run test:e2e  # Run Playwright E2E browser & API contract tests
 npm run typecheck # Run strict TypeScript check (tsc --noEmit)
 npm run build     # Verify production Next.js build & ESLint
 ```

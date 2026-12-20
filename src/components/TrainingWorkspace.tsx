@@ -365,7 +365,7 @@ export function TrainingWorkspace({
 
             {/* Chart + Bodyweight Quick Log */}
             <div className="grid gap-6 lg:grid-cols-12">
-              <div className="space-y-3 lg:col-span-8">
+              <div className="min-w-0 space-y-3 lg:col-span-8">
                 <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
                   {trees.map((t) => (
                     <button
@@ -394,7 +394,7 @@ export function TrainingWorkspace({
               </div>
 
               {/* Right Column: Bodyweight Logger + Top Skill Snapshots */}
-              <div className="space-y-4 lg:col-span-4">
+              <div className="min-w-0 space-y-4 lg:col-span-4">
                 <form
                   onSubmit={handleBwSubmit}
                   className="rounded-3xl border border-zinc-800 bg-zinc-950 p-5"
